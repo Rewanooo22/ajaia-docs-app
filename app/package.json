@@ -1,0 +1,21 @@
+{
+  "name": "docs-app",
+  "version": "1.0.0",
+  "main": "server.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/app.test.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "sanitize-html": "^2.18.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

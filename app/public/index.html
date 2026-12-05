@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:860px;margin:0 auto;padding:16px;color:#222}
+input,button,select{font:inherit;padding:6px 10px;margin:2px}
+button{cursor:pointer}
+#err{color:#b00020;min-height:1.4em}
+#editor{border:1px solid #bbb;min-height:300px;padding:12px;border-radius:4px}
+.bar{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:8px 0}
+li.d{margin:6px 0;list-style:none}
+a{color:#0a58ca;cursor:pointer}
+.hidden{display:none}
+#status{margin-left:8px;color:#1a7f37}
+</style></head><body>
+<h2>Docs</h2><div id="err"></div>
+
+<div id="auth" class="hidden">
+  <input id="email" placeholder="Email" type="email"><input id="pw" placeholder="Password" type="password">
+  <button onclick="auth('login')">Log in</button><button onclick="auth('register')">Register</button>
+</div>
+
+<div id="list" class="hidden">
+  <div class="bar"><span id="me"></span><button onclick="api('POST','/api/logout').then(init)">Log out</button></div>
+  <div class="bar"><button onclick="newDoc()">New document</button>
+    <input type="file" id="file" accept=".txt,.md"><button onclick="upload()">Upload .txt/.md</button></div>
+  <h3>My documents</h3><ul id="owned"></ul>
+  <h3>Shared with me</h3><ul id="shared"></ul>
+</div>
+
+<div id="edit" class="hidden">
+  <div class="bar"><button onclick="back()">&larr; Back</button>
+    <input id="title" size="30"><button id="rename" onclick="save(true)">Rename</button>
+    <span id="role"></span><span id="status"></span></div>
+  <div class="bar" id="tools">
+    <button onclick="fmt('bold')"><b>B</b></button><button onclick="fmt('italic')"><i>I</i></button>
+    <button onclick="fmt('underline')"><u>U</u></button>
+    <button onclick="fmt('formatBlock','h1')">H1</button><button onclick="fmt('formatBlock','h2')">H2</button>
+    <button onclick="fmt('formatBlock','p')">P</button>
+    <button onclick="fmt('insertUnorderedList')">&bull; List</button><button onclick="fmt('insertOrderedList')">1. List</button>
+    <button onclick="save()">Save</button>
+  </div>
+  <div id="editor"></div>
+  <div id="sharing" class="bar hidden">
+    <input id="shareEmail" placeholder="Share with (email)"><select id="shareRole"><option>view</option><option>edit</option></select>
+    <button onclick="share()">Share</button><button onclick="del()">Delete document</button>
+    <div id="shareList" style="width:100%"></div>
+  </div>
+</div>
+
+<script>
+let cur = null;
+const $ = (id) => document.getElementById(id);
+const show = (id) => ['auth','list','edit'].forEach((x) => $(x).classList.toggle('hidden', x !== id));
+const err = (m) => { $('err').textContent = m || ''; };
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { err(j.error || 'Request failed'); throw new Error(j.error); }
+  err(''); return j;
+}
+async function init() {
+  try { const me = await api('GET', '/api/me'); $('me').textContent = me.email; await refresh(); show('list'); }
+  catch { err(''); show('auth'); }
+}
+async function auth(kind) {
+  try { await api('POST', '/api/' + kind, { email: $('email').value, password: $('pw').value }); init(); } catch {}
+}
+async function refresh() {
+  const d = await api('GET', '/api/docs');
+  const row = (x, extra) => `<li class="d"><a onclick="open_(${x.id})">${x.title.replace(/</g,'&lt;')}</a> <small>${extra} &middot; ${new Date(x.updated_at).toLocaleString()}</small></li>`;
+  $('owned').innerHTML = d.owned.map((x) => row(x, 'owner: you')).join('') || '<li>None yet</li>';
+  $('shared').innerHTML = d.shared.map((x) => row(x, `${x.owner} (${x.role})`)).join('') || '<li>None</li>';
+}
+async function newDoc() { const r = await api('POST', '/api/docs', {}); open_(r.id); }
+async function upload() {
+  const f = $('file').files[0]; if (!f) return err('Choose a file first');
+  const fd = new FormData(); fd.append('file', f);
+  const r = await fetch('/api/upload', { method: 'POST', body: fd }); const j = await r.json();
+  if (!r.ok) return err(j.error); err(''); open_(j.id);
+}
+async function open_(id) {
+  const d = await api('GET', '/api/docs/' + id); cur = d;
+  $('title').value = d.title; $('editor').innerHTML = d.content;
+  const ro = d.role === 'view';
+  $('editor').contentEditable = !ro; $('tools').classList.toggle('hidden', ro);
+  $('title').disabled = $('rename').disabled = d.role !== 'owner';
+  $('role').textContent = 'Access: ' + d.role; $('status').textContent = '';
+  $('sharing').classList.toggle('hidden', d.role !== 'owner');
+  if (d.shares) $('shareList').innerHTML = d.shares.map((s) => `${s.email} (${s.role}) <a onclick="unshare('${s.email}')">remove</a>`).join('<br>');
+  show('edit');
+}
+function fmt(cmd, val) { $('editor').focus(); document.execCommand(cmd, false, val); }
+async function save(rename) {
+  const body = { content: $('editor').innerHTML };
+  if (rename || cur.role === 'owner') body.title = $('title').value;
+  try { await api('PUT', '/api/docs/' + cur.id, body); $('status').textContent = 'Saved'; } catch {}
+}
+async function share() {
+  try { await api('POST', `/api/docs/${cur.id}/share`, { email: $('shareEmail').value, role: $('shareRole').value }); open_(cur.id); } catch {}
+}
+async function unshare(email) { await api('DELETE', `/api/docs/${cur.id}/share`, { email }); open_(cur.id); }
+async function del() { if (confirm('Delete this document?')) { await api('DELETE', '/api/docs/' + cur.id); back(); } }
+async function back() { await refresh(); show('list'); }
+init();
+</script></body></html>

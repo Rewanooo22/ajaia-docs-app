@@ -1,0 +1,70 @@
+[
+ {
+  "id": "title",
+  "start": 0.0
+ },
+ {
+  "id": "login_error",
+  "start": 19.6
+ },
+ {
+  "id": "dashboard",
+  "start": 34.44
+ },
+ {
+  "id": "editor",
+  "start": 42.31
+ },
+ {
+  "id": "save",
+  "start": 57.76
+ },
+ {
+  "id": "reopen",
+  "start": 69.39
+ },
+ {
+  "id": "upload",
+  "start": 85.62
+ },
+ {
+  "id": "upload_reject",
+  "start": 95.88
+ },
+ {
+  "id": "share",
+  "start": 102.58
+ },
+ {
+  "id": "bob_list",
+  "start": 112.97
+ },
+ {
+  "id": "bob_view",
+  "start": 119.48
+ },
+ {
+  "id": "upgrade",
+  "start": 133.05
+ },
+ {
+  "id": "bob_edit",
+  "start": 138.86
+ },
+ {
+  "id": "alice_sees",
+  "start": 145.25
+ },
+ {
+  "id": "architecture",
+  "start": 154.44
+ },
+ {
+  "id": "scope",
+  "start": 191.91
+ },
+ {
+  "id": "end",
+  "start": 214.95
+ }
+]

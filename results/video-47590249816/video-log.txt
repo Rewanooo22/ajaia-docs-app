@@ -1,0 +1,20 @@
+PASS wrong password rejected with message
+PASS alice logged in
+PASS new document opens editor
+PASS renamed
+PASS saved
+PASS listed under My documents
+PASS reopened with heading/bold/italic/list intact
+PASS txt upload became a document
+PASS png upload rejected
+PASS unknown share email rejected
+PASS shared with bob as viewer
+PASS bob sees it under Shared with me with owner and role
+PASS viewer UI is read-only
+PASS server rejects viewer save with 403
+PASS bob upgraded to editor
+PASS editor saved content
+PASS editor cannot rename or delete (403)
+PASS alice sees bob edit
+PASS video recorded
+PASS no JavaScript errors

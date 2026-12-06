@@ -18,8 +18,9 @@ const clean = (html) => sanitizeHtml(html, {
 // DATABASE_URL: "file:data.db" locally (default) or "libsql://<db>.turso.io" (free hosted, persistent) in production.
 async function createApp(url = process.env.DATABASE_URL || 'file:' + path.join(__dirname, 'data.db'), authToken = process.env.DATABASE_AUTH_TOKEN) {
   // Remote (Turso) uses the pure-JS HTTP client so serverless bundles need no native module.
-  const { createClient } = url.startsWith('file:') ? require('@libsql/client') : require('@libsql/client/web');
-  const db = createClient({ url, authToken });
+  const local = url.startsWith('file:');
+  const { createClient } = local ? require('@libsql/client') : require('@libsql/client/web');
+  const db = createClient({ url: local ? url : url.replace(/^libsql:/, 'https:'), authToken });
   await db.batch([
     'CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, pw TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL)',

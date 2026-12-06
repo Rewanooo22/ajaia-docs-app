@@ -1,11 +1,14 @@
 # Architecture
 
 ## Shape
-One Node/Express process serves a static single-page UI (`app/public/index.html`) and a JSON API under `/api` (`app/server.js`). The database is SQLite accessed through `@libsql/client`:
+One Express app serves a static single-page UI (`app/public/index.html`) and a JSON API under `/api` (`app/server.js`). The database is SQLite accessed through `@libsql/client`:
 - local development and tests: a SQLite file (`file:data.db`)
 - production: Turso hosted libSQL (`libsql://...` with an auth token), which is persistent and free
 
-The same SQL runs in both, so there is a single code path. This replaces the earlier local-file-only setup, which would lose data on Render's ephemeral free disk.
+The same SQL runs in both, so there is a single code path.
+
+## Hosting
+Production runs on Vercel (Hobby, free). `app/api/index.js` wraps the Express app as one serverless function: the app, schema check and demo-account seed are created once per cold start and reused. `app/vercel.json` rewrites `/api/*` to that function, and Vercel serves `app/public/` statically. Locally, `npm start` runs the same app as a normal Node server. Because serverless instances keep no disk, all state lives in Turso, which is what makes data survive redeploys and restarts.
 
 ## Data model
 - `users(id, email UNIQUE, pw)`: password stored as scrypt salt:hash
@@ -44,6 +47,7 @@ Email format, password length of 6 or more, duplicate email (409), empty title, 
 - `execCommand` is deprecated but supported by all major browsers, and it keeps the editor dependency-free.
 - CSRF protection relies on `SameSite=Lax` cookies with JSON bodies.
 - Demo accounts are re-seeded on start (`INSERT OR IGNORE`) so reviewers can always log in.
+- Serverless cold starts add some latency to the first request after idle; there is no sleeping server to wake.
 
 ## Tests
 - `app/test/app.test.js` (`npm test`): an API end-to-end test against a temporary SQLite file. It covers seeded login, registration validation, bad login, unauthenticated access, create/rename/edit, HTML sanitization, view/edit/none roles, owner-only actions, and both valid and invalid uploads.

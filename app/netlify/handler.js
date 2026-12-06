@@ -1,6 +1,6 @@
 // Netlify Function entry: reuses the same Express app. DB schema/seed run once per cold start.
 const serverless = require('serverless-http');
-const { createApp } = require('../../server');
+const { createApp } = require('../server');
 
 let handler;
 exports.handler = async (event, context) => {

@@ -1,12 +1,9 @@
 [build]
-  command = "npm test"
+  # Run the API tests, then bundle the function with esbuild so ESM-only
+  # dependencies (e.g. htmlparser2) are inlined into one CommonJS file.
+  command = "npm test && npm run build"
   publish = "public"
   functions = "netlify/functions"
-
-[functions]
-  # esbuild bundles ESM-only dependencies (e.g. htmlparser2) into the CommonJS function
-  node_bundler = "esbuild"
-  external_node_modules = ["libsql"]
 
 [[redirects]]
   from = "/api/*"

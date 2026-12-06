@@ -1,48 +1,48 @@
 # Submission: AJAIA AI-Native Full Stack Developer Assignment
 
+**Candidate:** Rewan Hany
+
 | Item | Value |
 |---|---|
-| Live application URL | **TO DO BEFORE UPLOAD:** paste your `https://<name>.onrender.com` URL here after deploying (README, "Deploy for free") |
+| Live application URL | https://rewan-ajaia-docs.netlify.app |
 | Test account 1 | `alice@example.com` / `password123` |
 | Test account 2 | `bob@example.com` / `password123` |
-| Walkthrough video | See `VIDEO_LINK.txt` |
+| GitHub repository | https://github.com/Rewanooo22/ajaia-docs-app |
+| Walkthrough video (about 3.5 min) | https://drive.google.com/file/d/1mZfKpM2ICkWuf9DaX_Q--Z_3ruhV6tcf/view?usp=sharing (also in `VIDEO_LINK.txt`) |
+| Submission folder (Google Drive) | https://drive.google.com/drive/folders/1nUT4Ivv9tGJbkqHmiXrH8wYMx4FvIrJU |
 
-Both test accounts are created automatically when the server starts, so they exist on a fresh deployment.
+Both test accounts are created automatically by the app, so they always exist. In production, Alice owns a sample document, "Project Plan", which is shared with Bob as an editor.
 
 ## Included deliverables
 | # | Path | What it is |
 |---|---|---|
-| 1 | `app/` | Complete source code: `server.js` (API), `public/index.html` (UI), `test/app.test.js` (automated API test), `test/ui_test.py` (browser test), `package.json`, `package-lock.json`, `render.yaml` (free deploy config) |
-| 2 | `README.md` | Features, how to run locally, how to deploy for free |
-| 3 | `ARCHITECTURE.md` | Design, data model, access control, trade-offs |
-| 4 | `AI_WORKFLOW.md` | How AI was used, what was verified, issues found |
-| 5 | `SUBMISSION.md` | This file |
-| 6 | `VIDEO_LINK.txt` | Walkthrough video link |
-| 7 | `screenshots/` | 5 screenshots from the automated browser run (dashboard, editor formatting, sharing, Bob's shared list, Bob's view-only access) |
+| 1 | `app/` | Complete source code: `server.js` (API), `public/index.html` (UI), `public/_redirects`, `netlify/handler.js` (Netlify Function wrapper), `test/app.test.js` (automated API test), `test/ui_test.py` (local browser test), `package.json`, `package-lock.json` |
+| 2 | `netlify.toml` | Free deployment config (Netlify) |
+| 3 | `e2e/` and `.github/workflows/e2e.yml` | Production browser tests and walkthrough recording, run on GitHub Actions |
+| 4 | `README.md` | Features, how to run, test and deploy |
+| 5 | `ARCHITECTURE.md` | Design, data model, access control, trade-offs |
+| 6 | `AI_WORKFLOW.md` | How AI was used, issues found, what was verified |
+| 7 | `SUBMISSION.md` | This file |
+| 8 | `VIDEO_LINK.txt` | Walkthrough video link |
+| 9 | `screenshots/` | 11 screenshots of the live production app, taken by the automated production test |
+| 10 | `AJAIA_walkthrough_video.mp4` | The walkthrough video (Google Drive folder only) |
 
 ## Requirements coverage
-| Requirement | Where | Verified |
+| Requirement | Where | Verified on production |
 |---|---|---|
-| Create, edit, rename, save, reopen documents | UI and `/api/docs` | Browser test and API test |
-| Rich-text formatting | Editor toolbar | Browser test (H1, bold, italic, list persisted after reopen) |
-| File upload flow | `.txt`/`.md` to new document | Browser test and API test (including rejecting `.exe`) |
-| User accounts | Register / login / logout | Browser test and API test |
-| Sharing with clear ownership and access | view/edit roles; owner-only rename, share, delete | Browser test (Alice to Bob) and API test |
-| Persistence | SQLite locally; Turso in production | Local restart persistence tested; deployed Turso not yet tested |
-| Validation and error handling | Server checks and UI error banner | Both tests |
-| Automated test | `npm test` | Passes |
-| Free deployment | Render free plus Turso free | Config ready; **deployment is your manual step** |
+| Create, edit, rename, save, reopen documents | UI and `/api/docs` | Yes (run 47590058526) |
+| Rich-text formatting | Editor toolbar | Yes: heading, bold, italic and list still there after reopen |
+| File upload flow | `.txt`/`.md` to new document; other types rejected | Yes |
+| User accounts | Register / login / logout | Yes: Alice and Bob |
+| Sharing with clear ownership and access | view/edit roles; owner-only rename, share, delete | Yes: UI and API (403) checks |
+| Persistence | Turso database | Yes: after a redeploy without cache (run 47590933463) |
+| Validation and error handling | Server checks and UI error banner | Yes: bad login, bad upload, unknown share email |
+| Automated test | `npm test` (also runs on every Netlify build) and production E2E | Passes |
+| Free deployment | Netlify free plus Turso free | Live |
 
-## Before you upload (manual checklist)
-1. Deploy, following README "Deploy for free" (about 10 minutes, free accounts, no card).
-2. On the live URL, log in as Alice, create and save a document, and share it with Bob. Log in as Bob in a private window and confirm he sees it. Redeploy or wait for spin-down, then confirm the document is still there.
-3. Paste the live URL into the table above.
-4. Record the 3–5 minute video (script below), then put the link in `VIDEO_LINK.txt`.
+Production test runs: https://github.com/Rewanooo22/ajaia-docs-app/actions (results and screenshots are on the `e2e-results` branch).
 
-## Walkthrough video script (3–5 min)
-1. **(0:30) Intro:** open the live URL. Explain the stack (Express, libSQL/Turso, vanilla JS) and the folder layout.
-2. **(1:00) Documents:** log in as Alice. New document, type a heading, some bold and italic text, and a bullet list. Rename it, Save, go Back, and reopen it to show the formatting persisted.
-3. **(0:45) Upload:** upload a `.txt` file to show it opens as a new document. Try another file type to show the validation error.
-4. **(1:00) Sharing:** share with `bob@example.com` as view. In a private window, log in as Bob: the document is under "Shared with me" with the owner shown, and it is read-only. As Alice, switch Bob to edit. Bob edits and saves, and can't rename, share, or delete. Alice reopens and sees Bob's edit.
-5. **(0:45) Quality:** run `npm test` (passes). Point to the access-control table and sanitization in ARCHITECTURE.md, and to AI_WORKFLOW.md.
-6. **(0:20) Limitations:** manual save with no real-time co-editing; free tier cold start of up to about a minute.
+## Notes for reviewers
+- The first request after a period of no traffic can take a few seconds while the serverless function starts.
+- The app is hosted on `*.netlify.app`. A network that blocks that domain won't be able to open it; the candidate's own home network blocked it during testing, while GitHub's servers reached it normally.
+- The video narration is a synthesized voice. See AI_WORKFLOW.md.

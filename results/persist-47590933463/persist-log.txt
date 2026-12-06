@@ -1,0 +1,2 @@
+PASS document, formatting, Bob edit and sharing persisted after redeploy
+PASS no JavaScript errors

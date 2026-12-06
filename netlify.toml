@@ -1,12 +1,7 @@
 [build]
+  base = "app"
   # Run the API tests, then bundle the function with esbuild so ESM-only
   # dependencies (e.g. htmlparser2) are inlined into one CommonJS file.
   command = "npm test && npm run build"
   publish = "public"
   functions = "netlify/functions"
-
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/api/:splat"
-  status = 200
-  force = true

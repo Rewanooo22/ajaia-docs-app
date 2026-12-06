@@ -1,0 +1,18 @@
+{
+ "title": 18.6,
+ "login_error": 13.84,
+ "dashboard": 6.87,
+ "editor": 14.45,
+ "save": 10.63,
+ "reopen": 15.23,
+ "upload": 9.26,
+ "upload_reject": 5.7,
+ "share": 9.39,
+ "bob_list": 5.51,
+ "bob_view": 12.57,
+ "upgrade": 3.2,
+ "bob_edit": 5.39,
+ "alice_sees": 8.19,
+ "architecture": 36.47,
+ "scope": 22.04
+}

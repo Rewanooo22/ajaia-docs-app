@@ -1,0 +1,35 @@
+name: Production E2E
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "verify | video | persist"
+        required: true
+        default: verify
+permissions:
+  contents: write
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      MODE: ${{ inputs.mode }}
+      BASE_URL: https://rewan-ajaia-docs.netlify.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python e2e/prod_e2e.py "$BASE_URL" out "$MODE"
+      - name: Publish results to the e2e-results branch
+        if: always()
+        run: |
+          case "$MODE" in verify|video|persist) ;; *) exit 1;; esac
+          DEST="results/${MODE}-${GITHUB_RUN_ID}"
+          mkdir -p /tmp/res && cp -r out "/tmp/res/$(basename "$DEST")" || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin e2e-results; then git checkout -B e2e-results origin/e2e-results; else git checkout --orphan e2e-results && git rm -rfq . ; fi
+          git clean -fdxq
+          mkdir -p results && cp -r /tmp/res/* results/
+          git add results && git commit -qm "E2E $MODE results (run $GITHUB_RUN_ID)" && git push origin e2e-results
